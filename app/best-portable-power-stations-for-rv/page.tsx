@@ -161,14 +161,14 @@ function RVScenarioContent() {
                 {
                     '@type': 'BreadcrumbList',
                     'itemListElement': [
-                        { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://actual.fyi' },
-                        { '@type': 'ListItem', 'position': 2, 'name': 'Buying Guides', 'item': 'https://actual.fyi/buying-guides' },
-                        { '@type': 'ListItem', 'position': 3, 'name': 'RV Power Buying Guide', 'item': 'https://actual.fyi/best-portable-power-stations-for-rv' }
+                        { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://www.actual.fyi' },
+                        { '@type': 'ListItem', 'position': 2, 'name': 'Buying Guides', 'item': 'https://www.actual.fyi/buying-guides' },
+                        { '@type': 'ListItem', 'position': 3, 'name': 'RV Power Buying Guide', 'item': 'https://www.actual.fyi/best-portable-power-stations-for-rv' }
                     ]
                 },
                 generateItemList(
                     'Best Portable Power Stations for RV',
-                    products.slice(0, 10).map(p => `https://actual.fyi/specs/${p.slug}`)
+                    products.slice(0, 10).map(p => `https://www.actual.fyi/specs/${p.slug}`)
                 )
             ]
         };

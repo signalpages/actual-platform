@@ -3,7 +3,7 @@ export function organizationJsonLd() {
         "@context": "https://schema.org",
         "@type": "Organization",
         "name": "Actual.fyi",
-        "url": "https://actual.fyi",
+        "url": "https://www.actual.fyi",
         "description": "Independent product audits and verification analysis for portable power stations and solar energy equipment."
     };
 }

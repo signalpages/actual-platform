@@ -1,8 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
 
-export const runtime = 'edge';
-
 export const metadata = {
     robots: {
         index: false,

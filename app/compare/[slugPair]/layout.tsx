@@ -19,13 +19,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slugPair:
     const productA = await getProductBySlug(slugA);
     const productB = await getProductBySlug(slugB);
 
-    if (!productA || !productB) return {};
+    if (!productA || !productB || productA.is_hidden || productB.is_hidden) return {};
 
     const nameA = `${productA.brand || ''} ${productA.model_name || ''}`.trim() || slugA;
     const nameB = `${productB.brand || ''} ${productB.model_name || ''}`.trim() || slugB;
 
     return {
-        title: `${nameA} vs ${nameB} Comparison | Actual.fyi`,
+        title: `${nameA} vs ${nameB} Comparison`,
         description: `Side-by-side performance comparison and forensic audit of ${nameA} vs ${nameB}. Verification backed by unbiased performance data and Verification Scoring.`,
         alternates: {
             canonical: `/compare/${rawPairs}`,

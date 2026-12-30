@@ -2,8 +2,6 @@ import Link from 'next/link';
 import { getCategories } from '@/lib/productCategories';
 import { CATEGORY_LABELS, ProductCategory } from '@/types';
 
-export const runtime = 'edge';
-
 export default async function Home() {
     const categories = getCategories();
     // Categories are already filtered by the source constant

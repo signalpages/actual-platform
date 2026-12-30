@@ -161,14 +161,14 @@ export default function EmergencyPowerScenarioPage() {
                 {
                     '@type': 'BreadcrumbList',
                     'itemListElement': [
-                        { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://actual.fyi' },
-                        { '@type': 'ListItem', 'position': 2, 'name': 'Buying Guides', 'item': 'https://actual.fyi/buying-guides' },
-                        { '@type': 'ListItem', 'position': 3, 'name': 'Emergency Power Buying Guide', 'item': 'https://actual.fyi/best-portable-power-stations-for-emergency-power' }
+                        { '@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': 'https://www.actual.fyi' },
+                        { '@type': 'ListItem', 'position': 2, 'name': 'Buying Guides', 'item': 'https://www.actual.fyi/buying-guides' },
+                        { '@type': 'ListItem', 'position': 3, 'name': 'Emergency Power Buying Guide', 'item': 'https://www.actual.fyi/best-portable-power-stations-for-emergency-power' }
                     ]
                 },
                 generateItemList(
                     'Best Portable Power Stations for Emergency Power',
-                    products.slice(0, 10).map(p => `https://actual.fyi/specs/${p.slug}`)
+                    products.slice(0, 10).map(p => `https://www.actual.fyi/specs/${p.slug}`)
                 )
             ]
         };

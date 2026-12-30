@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { runAudit, getAssetBySlug } from "@/lib/dataBridge.client";
 import { hasMeaningfulSpecs } from "@/lib/hasMeaningfulSpecs";
@@ -23,7 +23,6 @@ interface ProductDetailViewProps {
 export default function ProductDetailView({ initialAsset, initialAudit, slug }: ProductDetailViewProps) {
   // ---------- Hooks (MUST be unconditional, top-level) ----------
   const router = useRouter();
-  const searchParams = useSearchParams();
   const auditProcessed = useRef<string | null>(null);
 
   const [mounted, setMounted] = useState(false);
@@ -67,11 +66,19 @@ export default function ProductDetailView({ initialAsset, initialAudit, slug }: 
   const [activeTab, setActiveTab] = useState<'audit' | 'field-notes'>('audit');
   const [fieldNotesSnapshot, setFieldNotesSnapshot] = useState<FieldNotesSnapshot | null>(null);
 
-  const shouldAutoRun = useMemo(() => searchParams.get("autoRun") === "true", [searchParams]);
+  const [shouldAutoRun, setShouldAutoRun] = useState(false);
 
   // ---------- Effects ----------
   useEffect(() => {
     setMounted(true);
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("autoRun") === "true") {
+        setShouldAutoRun(true);
+      }
+    } catch {
+      // ignore
+    }
   }, []);
 
   // Hydrate asset if initial data missing (fallback)
@@ -327,8 +334,6 @@ export default function ProductDetailView({ initialAsset, initialAudit, slug }: 
   // ---------- Render ----------
   // IMPORTANT: We only branch returns AFTER all hooks have executed.
 
-  if (!mounted) return null;
-
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh]">
@@ -559,13 +564,13 @@ export default function ProductDetailView({ initialAsset, initialAudit, slug }: 
                 <div className="flex items-start gap-4">
                   <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 w-32 mt-0.5">Key Strength:</div>
                   <div className="text-sm font-bold text-slate-700 flex-1">
-                    {(effectiveAudit as any).strengths?.[0] || 'High technical build quality verified across primary specifications.'}
+                    {effectiveAudit.stages?.stage_4?.data?.strengths?.[0] || (effectiveAudit as any).strengths?.[0] || 'High technical build quality verified across primary specifications.'}
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
                   <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 w-32 mt-0.5">Key Limitation:</div>
                   <div className="text-sm font-bold text-slate-900 flex-1">
-                    {(effectiveAudit as any).limitations?.[0] || 'Manufacturer warranty positioning may diverge from category standards.'}
+                    {effectiveAudit.stages?.stage_4?.data?.limitations?.[0] || (effectiveAudit as any).limitations?.[0] || 'Manufacturer warranty positioning may diverge from category standards.'}
                   </div>
                 </div>
               </div>

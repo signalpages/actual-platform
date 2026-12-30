@@ -5,8 +5,12 @@ import { normalizeAuditResult } from "@/lib/auditNormalizer";
 import { Product } from "@/types";
 import { notFound } from 'next/navigation';
 
-export const runtime = 'edge';
-export const dynamic = 'force-dynamic';
+export const revalidate = 86400;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+    return [];
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
     const resolvedParams = await params;
@@ -32,7 +36,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         description,
         alternates: {
             canonical: `/specs/${slug}`,
-        }
+        },
+        ...(rawTruthIndex === null ? { robots: { index: false, follow: true } } : {}),
     };
 }
 
@@ -68,7 +73,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         };
 
         const productName = `${product.brand || ''} ${product.model_name || ''}`.trim();
-        const baseUrl = 'https://actual.fyi';
+        const baseUrl = 'https://www.actual.fyi';
         const pageUrl = `${baseUrl}/specs/${slug}`;
 
         // Map category slug to human-readable label
@@ -88,7 +93,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                     description: `Independent analysis and verified performance audit of the ${productName}.`,
                     sku: slug, // Internal identifier
                     category: categoryLabel,
-                    image: product.image_url ? [product.image_url] : [],
+                    ...(product.image_url ? { image: [product.image_url] } : {}),
                 },
                 {
                     '@type': 'BreadcrumbList',
@@ -172,7 +177,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         }
 
         return (
-            <React.Suspense fallback={<ProductDetailView initialAsset={null} slug={slug} />}>
+            <>
                 <script
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -182,7 +187,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                     initialAudit={initialAudit}
                     slug={slug}
                 />
-            </React.Suspense>
+            </>
         );
 
     } catch (e) {

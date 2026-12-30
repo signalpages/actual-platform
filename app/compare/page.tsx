@@ -4,8 +4,6 @@ import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
-export const runtime = 'edge';
-
 type Comparison = {
     slug: string;
     label: string;
@@ -106,13 +104,13 @@ function CompareIndexContent() {
                     '@type': 'ListItem',
                     'position': 1,
                     'name': 'Home',
-                    'item': 'https://actual.fyi'
+                    'item': 'https://www.actual.fyi'
                 },
                 {
                     '@type': 'ListItem',
                     'position': 2,
                     'name': 'Compare',
-                    'item': 'https://actual.fyi/compare'
+                    'item': 'https://www.actual.fyi/compare'
                 }
             ]
         };

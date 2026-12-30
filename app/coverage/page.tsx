@@ -1,6 +1,6 @@
 import { getLedgerStats } from '../../lib/dataBridge.server';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 export default async function CoveragePage() {
     const stats = await getLedgerStats();

@@ -1,8 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
 
-export const runtime = 'edge';
-
 export default function LearnLanding() {
     return (
         <main className="max-w-4xl mx-auto px-6 py-24">

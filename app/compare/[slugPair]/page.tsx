@@ -11,7 +11,12 @@ import { formatCategoryLabel } from '@/lib/categoryFormatter';
 import { composeClaimProfile } from '@/lib/claimProfileComposer';
 import { ForensicAnalyzerWrapper } from '@/components/ForensicAnalyzerWrapper';
 
-export const runtime = "edge";
+export const revalidate = 86400;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+    return [];
+}
 
 interface PageProps {
     params: Promise<{ slugPair: string }>;
@@ -130,42 +135,43 @@ export default async function ComparisonPage({ params }: PageProps) {
         }))
         .filter(row => row.valueA !== 'N/A' || row.valueB !== 'N/A');
 
-    const baseUrl = 'https://actual.fyi';
+    const baseUrl = 'https://www.actual.fyi';
+    const buildProductSchema = (product: any, audit: typeof auditA) => ({
+        "@type": "Product",
+        "@id": `${baseUrl}/specs/${product.slug}#product`,
+        "name": `${product.brand} ${product.model_name}`,
+        "brand": { "@type": "Brand", "name": product.brand },
+        "description": `Forensic performance audit and technical verification of the ${product.model_name}.`,
+        "sku": product.slug,
+        ...(product.image_url ? { "image": [product.image_url] } : {}),
+        ...(product.msrp_usd && Number(product.msrp_usd) > 0 ? {
+            "offers": {
+                "@type": "Offer",
+                "url": `${baseUrl}/specs/${product.slug}`,
+                "availability": "https://schema.org/InStock",
+                "priceCurrency": "USD",
+                "price": String(product.msrp_usd)
+            }
+        } : {}),
+        ...(typeof audit.truth_index === 'number' ? {
+            "review": {
+                "@type": "Review",
+                "author": { "@type": "Organization", "name": "Actual.fyi" },
+                "reviewRating": {
+                    "@type": "Rating",
+                    "ratingValue": Number(Math.max(1, Math.min(5, (audit.truth_index / 25) + 1)).toFixed(1)),
+                    "bestRating": 5,
+                    "worstRating": 1
+                }
+            }
+        } : {})
+    });
+
     const jsonLd = {
         "@context": "https://schema.org",
         "@graph": [
-            {
-                "@type": "Product",
-                "@id": `${baseUrl}/specs/${productA.slug}#product`,
-                "name": `${productA.brand} ${productA.model_name}`,
-                "brand": { "@type": "Brand", "name": productA.brand },
-                "description": `Forensic performance audit and technical verification of the ${productA.model_name}.`,
-                "sku": productA.slug,
-                "image": productA.image_url ? [productA.image_url] : [],
-                "offers": {
-                    "@type": "Offer",
-                    "url": `${baseUrl}/specs/${productA.slug}`,
-                    "availability": "https://schema.org/InStock",
-                    "priceCurrency": "USD",
-                    "price": productA.msrp_usd || "0"
-                }
-            },
-            {
-                "@type": "Product",
-                "@id": `${baseUrl}/specs/${productB.slug}#product`,
-                "name": `${productB.brand} ${productB.model_name}`,
-                "brand": { "@type": "Brand", "name": productB.brand },
-                "description": `Forensic performance audit and technical verification of the ${productB.model_name}.`,
-                "sku": productB.slug,
-                "image": productB.image_url ? [productB.image_url] : [],
-                "offers": {
-                    "@type": "Offer",
-                    "url": `${baseUrl}/specs/${productB.slug}`,
-                    "availability": "https://schema.org/InStock",
-                    "priceCurrency": "USD",
-                    "price": productB.msrp_usd || "0"
-                }
-            },
+            buildProductSchema(productA, auditA),
+            buildProductSchema(productB, auditB),
             {
                 "@type": "BreadcrumbList",
                 "itemListElement": [

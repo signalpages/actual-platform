@@ -11,7 +11,7 @@ const inter = Inter({
 });
 
 export const metadata = {
-    metadataBase: new URL('https://actual.fyi'),
+    metadataBase: new URL('https://www.actual.fyi'),
     title: {
         template: '%s | Actual',
         default: 'Solar Generator Reviews & Comparisons | Actual',

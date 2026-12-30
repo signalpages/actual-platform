@@ -4,8 +4,6 @@ import type { Metadata } from 'next';
 import { BUYING_GUIDES, BuyingGuide } from '@/lib/scenarios/buyingGuides';
 import { organizationJsonLd, generateItemList } from '@/lib/seo/jsonld';
 
-export const runtime = 'edge';
-
 export const metadata: Metadata = {
     title: 'Power Station Buying Guides — Find the Right Generator for Your Situation',
     description: 'Which portable power station is right for you? Buying guides for home backup, RV power, off-grid cabins, and more — based on verified specs, not marketing claims.',
@@ -13,12 +11,12 @@ export const metadata: Metadata = {
 };
 
 const guideUrls = [
-    "https://actual.fyi/best-portable-power-stations-for-home-backup",
-    "https://actual.fyi/best-portable-power-stations-for-rv",
-    "https://actual.fyi/best-portable-power-stations-for-apartments",
-    "https://actual.fyi/best-portable-power-stations-for-emergency-power",
-    "https://actual.fyi/best-portable-power-stations-for-off-grid-cabin",
-    "https://actual.fyi/best-portable-power-stations-for-high-demand"
+    "https://www.actual.fyi/best-portable-power-stations-for-home-backup",
+    "https://www.actual.fyi/best-portable-power-stations-for-rv",
+    "https://www.actual.fyi/best-portable-power-stations-for-apartments",
+    "https://www.actual.fyi/best-portable-power-stations-for-emergency-power",
+    "https://www.actual.fyi/best-portable-power-stations-for-off-grid-cabin",
+    "https://www.actual.fyi/best-portable-power-stations-for-high-demand"
 ];
 
 const jsonLd = {
@@ -32,13 +30,13 @@ const jsonLd = {
                     '@type': 'ListItem',
                     'position': 1,
                     'name': 'Home',
-                    'item': 'https://actual.fyi'
+                    'item': 'https://www.actual.fyi'
                 },
                 {
                     '@type': 'ListItem',
                     'position': 2,
                     'name': 'Buying Guides',
-                    'item': 'https://actual.fyi/buying-guides'
+                    'item': 'https://www.actual.fyi/buying-guides'
                 }
             ]
         },
