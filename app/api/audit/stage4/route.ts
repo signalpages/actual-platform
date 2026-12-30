@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { createClient } from '@supabase/supabase-js';
 import { executeStage4 } from '@/lib/stageExecutors';
 import { validateStage4 } from '@/lib/stageValidators';
@@ -117,6 +118,11 @@ export async function POST(req: NextRequest) {
             },
             updated_at: now,
         }, { onConflict: 'product_id' });
+
+        if (product.slug) {
+            revalidatePath(`/specs/${product.slug}`);
+        }
+        revalidatePath('/sitemap.xml');
 
         return NextResponse.json({ ok: true, status: 'done', truth_index: result.truth_index, output: result });
     } catch (err: any) {

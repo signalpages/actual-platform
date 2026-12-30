@@ -133,7 +133,7 @@ export async function executeStage2(
     let prompt = `You are a fair and objective product analyst investigating: ${product.brand} ${product.model_name}
 
 CONTEXT (Manufacturer Claims):
-${stage1.claim_profile.slice(0, 10).map(c => `- ${c.label}: ${c.value}`).join('\n')}
+${stage1.claim_profile.map(c => `- ${c.label}: ${c.value}`).join('\n')}
 
 Based on real-world user discussions, professional reviews, and your specialized knowledge, identify the product's actual performance profile.
 
@@ -174,7 +174,7 @@ Return JSON in this EXACT format:
             console.log(`[Stage 2] LLM Request (Attempt ${attempt}/2)`);
 
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 20000); // 20s timeout (increased for retry safety)
+            const timeoutId = setTimeout(() => controller.abort(), 60000);
 
             const resp = await fetch(
                 `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -185,7 +185,7 @@ Return JSON in this EXACT format:
                         contents: [{ role: 'user', parts: [{ text: prompt }] }],
                         generationConfig: {
                             temperature: 0.3, // Reduced back for stability
-                            maxOutputTokens: 2048,
+                            maxOutputTokens: 8192,
                             responseMimeType: 'application/json'
                         }
                     }),
@@ -326,7 +326,7 @@ Return ONLY valid JSON. No markdown, no code fences, no explanatory text.
                     contents: [{ role: 'user', parts: [{ text: prompt }] }],
                     generationConfig: {
                         temperature: 0.2,
-                        maxOutputTokens: 8192, // Increased to prevent truncation
+                        maxOutputTokens: 16384, // Uncapped to prevent JSON truncation
                         responseMimeType: 'application/json'
                     }
                 }),
@@ -540,7 +540,7 @@ Current Final: ${breakdown?.final ?? baseScore}
 === CONTEXT ===
 
 1. MANUFACTURER CLAIMS:
-${stage1.claim_profile.slice(0, 8).map(c => `- ${c.label}: ${c.value}`).join('\n')}
+${stage1.claim_profile.map(c => `- ${c.label}: ${c.value}`).join('\n')}
 
 2. COMMUNITY SIGNALS:
 Praised:
@@ -596,7 +596,7 @@ Return ONLY valid JSON. No markdown, no code fences.
             console.log(`[Stage 4] LLM Request (Attempt ${attempt}/2)`);
 
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 45000); // 45s timeout
+            const timeoutId = setTimeout(() => controller.abort(), 75000);
 
             const resp = await fetch(
                 `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -607,7 +607,7 @@ Return ONLY valid JSON. No markdown, no code fences.
                         contents: [{ role: 'user', parts: [{ text: prompt }] }],
                         generationConfig: {
                             temperature: 0.1,
-                            maxOutputTokens: 4096,
+                            maxOutputTokens: 8192,
                             responseMimeType: 'application/json'
                         }
                     }),

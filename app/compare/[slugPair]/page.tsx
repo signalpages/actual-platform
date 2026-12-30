@@ -194,6 +194,7 @@ export default async function ComparisonPage({ params }: PageProps) {
 
     return (
         <ForensicAnalyzerWrapper
+            slugPair={slugPair}
             modelA={`${productA.brand} ${productA.model_name}`}
             modelB={`${productB.brand} ${productB.model_name}`}
         >

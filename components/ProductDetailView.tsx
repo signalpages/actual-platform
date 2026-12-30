@@ -6,6 +6,7 @@ import Link from "next/link";
 import { runAudit, getAssetBySlug } from "@/lib/dataBridge.client";
 import { hasMeaningfulSpecs } from "@/lib/hasMeaningfulSpecs";
 import { AssetSelector } from "@/components/ComparisonPicker";
+import { triggerForensicScan } from "@/components/ForensicAnalyzerWrapper";
 import type { Asset, AuditResult } from "@/types";
 import { CanonicalAuditResult, normalizeAuditResult } from "@/lib/auditNormalizer";
 import SubmissionSuccess from "@/components/SubmissionSuccess";
@@ -667,7 +668,11 @@ export default function ProductDetailView({ initialAsset, initialAudit, slug }: 
 
             <AssetSelector
               category={asset.category}
-              onSelect={(target) => router.push(`/compare/${asset.slug}-vs-${target.slug}`)}
+              onSelect={(target) => {
+                const pair = `${asset.slug}-vs-${target.slug}`;
+                triggerForensicScan(pair);
+                router.push(`/compare/${pair}`);
+              }}
               placeholder={`Search competitor ${formatCategoryLabel(asset.category).toLowerCase()}...`}
               className="text-left"
             />

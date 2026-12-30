@@ -3,6 +3,7 @@
 import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { triggerForensicScan } from '@/components/ForensicAnalyzerWrapper';
 
 type Comparison = {
     slug: string;
@@ -230,6 +231,7 @@ function CompareIndexContent() {
                                     <Link
                                         key={c.slug}
                                         href={`/compare/${c.slug}`}
+                                        onClick={() => triggerForensicScan(c.slug)}
                                         className="group block border border-slate-200 rounded-xl p-6 hover:border-blue-300 hover:shadow-lg transition-all bg-white relative overflow-hidden"
                                     >
                                         <div className={`absolute top-0 left-0 w-full h-1 ${c.badgeColor.replace('text-white', '').replace('bg-', 'bg-')}`}></div>
