@@ -16,12 +16,22 @@ import { formatCategoryLabel } from "@/lib/categoryFormatter";
 import { getFieldNotes } from "@/lib/dataBridge.client";
 import { FieldNotesSnapshot } from "@/types";
 
+interface RelatedPeer {
+  slug: string;
+  brand: string;
+  model_name: string;
+  truth_score: number | null;
+  capacity_wh?: number | null;
+  continuous_w?: number | null;
+}
+
 interface ProductDetailViewProps {
   initialAsset: Asset | null;
   initialAudit?: CanonicalAuditResult | null;
   slug: string;
+  relatedPeers?: RelatedPeer[];
 }
-export default function ProductDetailView({ initialAsset, initialAudit, slug }: ProductDetailViewProps) {
+export default function ProductDetailView({ initialAsset, initialAudit, slug, relatedPeers = [] }: ProductDetailViewProps) {
   // ---------- Hooks (MUST be unconditional, top-level) ----------
   const router = useRouter();
   const auditProcessed = useRef<string | null>(null);
@@ -576,24 +586,49 @@ export default function ProductDetailView({ initialAsset, initialAudit, slug }: 
                 </div>
               </div>
 
-              {/* Internal Comparison Link Block */}
-              <div className="mt-8 pt-6 border-t border-slate-100">
-                <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-3">Compare Against Similar {formatCategoryLabel(asset.category)}</div>
-                <div className="flex flex-wrap gap-4">
-                  <Link
-                    href="/specs/ecoflow-delta-pro"
-                    className="text-[10px] font-black uppercase tracking-widest text-blue-500 hover:text-blue-700 transition-colors"
-                  >
-                    EcoFlow Delta Pro Audit →
-                  </Link>
-                  <Link
-                    href="/specs/jackery-explorer-2000-pro"
-                    className="text-[10px] font-black uppercase tracking-widest text-blue-500 hover:text-blue-700 transition-colors"
-                  >
-                    Jackery Explorer 2000 Pro Audit →
-                  </Link>
+              {/* Internal Peer Audit & Head-to-Head Comparison Link Block */}
+              {relatedPeers.length > 0 && (
+                <div className="mt-8 pt-6 border-t border-slate-100 space-y-5">
+                  <div>
+                    <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-3">
+                      Similar {formatCategoryLabel(asset.category)} Audits
+                    </div>
+                    <div className="flex flex-wrap gap-x-5 gap-y-2.5">
+                      {relatedPeers.map((peer) => (
+                        <Link
+                          key={peer.slug}
+                          href={`/specs/${peer.slug}`}
+                          className="text-[10px] font-black uppercase tracking-widest text-blue-600 hover:text-blue-800 transition-colors"
+                        >
+                          {peer.brand} {peer.model_name}
+                          {typeof peer.truth_score === 'number' ? ` (${peer.truth_score}%)` : ''} →
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-3">
+                      Head-to-Head Comparisons
+                    </div>
+                    <div className="flex flex-wrap gap-3">
+                      {relatedPeers.slice(0, 2).map((peer) => {
+                        const pair = [asset.slug, peer.slug].sort().join('-vs-');
+                        return (
+                          <Link
+                            key={pair}
+                            href={`/compare/${pair}`}
+                            onClick={() => triggerForensicScan(pair)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 hover:border-blue-300 rounded-lg text-[10px] font-black uppercase tracking-wider text-slate-700 hover:text-blue-600 transition-colors"
+                          >
+                            {asset.model_name} vs {peer.model_name} →
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           )}
 

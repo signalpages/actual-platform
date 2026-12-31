@@ -473,3 +473,117 @@ export const getProductsByCategoryWithAudits = async (categorySlug: string) => {
         };
     });
 };
+
+export interface RelatedPeerProduct {
+    slug: string;
+    brand: string;
+    model_name: string;
+    truth_score: number | null;
+    capacity_wh: number | null;
+    continuous_w: number | null;
+}
+
+/**
+ * Return the closest same-category audited peer products for internal linking & head-to-head comparisons.
+ * Deterministic and symmetric-friendly so every audited product receives incoming links (no orphans).
+ */
+export const getRelatedPeerProducts = async (
+    product: Product,
+    limit: number = 4
+): Promise<RelatedPeerProduct[]> => {
+    try {
+        const supabase = await getSupabase();
+        const category = product.category || 'portable_power_station';
+
+        const { data: candidates, error: pErr } = await supabase
+            .from("products")
+            .select("id, slug, brand, model_name, technical_specs")
+            .eq("category", category)
+            .eq("is_hidden", false)
+            .not("slug", "is", null)
+            .limit(400);
+
+        if (pErr || !candidates || candidates.length <= 1) return [];
+
+        const ids = candidates.map((c: any) => c.id);
+        const { data: shadows } = await supabase
+            .from("shadow_specs")
+            .select("product_id, truth_score")
+            .in("product_id", ids)
+            .not("truth_score", "is", null);
+
+        const scoreMap = new Map<string, number>();
+        for (const s of shadows || []) {
+            if (typeof s.truth_score === 'number') {
+                scoreMap.set(s.product_id, s.truth_score);
+            }
+        }
+
+        const extractNum = (specs: any, keys: string[]): number | null => {
+            if (!specs || typeof specs !== 'object' || Array.isArray(specs)) return null;
+            for (const k of keys) {
+                const v = Number(specs[k]);
+                if (!Number.isNaN(v) && v > 0) return v;
+            }
+            return null;
+        };
+
+        const targetCap = extractNum(product.technical_specs, ['storage_capacity_wh', 'capacity_wh']);
+        const targetOut = extractNum(product.technical_specs, ['continuous_ac_output_w', 'ac_output_w']);
+
+        // Build sorted audited pool (including current product for circular neighbor lookup)
+        const pool = candidates
+            .filter((c: any) => scoreMap.has(c.id))
+            .map((c: any) => ({
+                slug: String(c.slug),
+                brand: String(c.brand || ''),
+                model_name: String(c.model_name || c.slug),
+                truth_score: scoreMap.get(c.id) ?? null,
+                capacity_wh: extractNum(c.technical_specs, ['storage_capacity_wh', 'capacity_wh']),
+                continuous_w: extractNum(c.technical_specs, ['continuous_ac_output_w', 'ac_output_w']),
+            }))
+            .sort((a, b) => {
+                const capDiff = (a.capacity_wh ?? 0) - (b.capacity_wh ?? 0);
+                if (capDiff !== 0) return capDiff;
+                return a.slug.localeCompare(b.slug);
+            });
+
+        const others = pool.filter((c) => c.slug !== product.slug);
+        if (others.length === 0) return [];
+
+        // If numeric specs exist, rank by spec proximity (preferring competing brands slightly)
+        if (targetCap || targetOut) {
+            const scored = others.map((c) => {
+                const capDelta = targetCap && c.capacity_wh
+                    ? Math.abs(c.capacity_wh - targetCap) / Math.max(targetCap, 1)
+                    : 1.5;
+                const outDelta = targetOut && c.continuous_w
+                    ? Math.abs(c.continuous_w - targetOut) / Math.max(targetOut, 1)
+                    : 1.5;
+                const sameBrandPenalty = c.brand.toLowerCase() === (product.brand || '').toLowerCase() ? 0.15 : 0;
+                return { peer: c, dist: capDelta + outDelta * 0.5 + sameBrandPenalty };
+            });
+
+            scored.sort((a, b) => a.dist - b.dist || a.peer.slug.localeCompare(b.peer.slug));
+            return scored.slice(0, limit).map((s) => s.peer);
+        }
+
+        // Deterministic circular-neighbor selection in slug order so every item gets equal incoming links
+        const selfIdx = pool.findIndex((c) => c.slug === product.slug);
+        const startIdx = selfIdx >= 0 ? selfIdx : 0;
+        const picked: RelatedPeerProduct[] = [];
+        const offsets = [1, -1, 2, -2, 3, -3];
+        for (const off of offsets) {
+            if (picked.length >= limit) break;
+            const idx = (startIdx + off + pool.length) % pool.length;
+            const candidate = pool[idx];
+            if (candidate && candidate.slug !== product.slug && !picked.some((p) => p.slug === candidate.slug)) {
+                picked.push(candidate);
+            }
+        }
+        return picked;
+    } catch (err) {
+        console.warn("[DataBridge Server] getRelatedPeerProducts failed:", err);
+        return [];
+    }
+};

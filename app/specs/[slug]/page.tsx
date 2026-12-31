@@ -1,5 +1,5 @@
 import React from 'react';
-import { getProductBySlug, getAudit, mapShadowToResult } from "@/lib/dataBridge.server";
+import { getProductBySlug, getAudit, mapShadowToResult, getRelatedPeerProducts } from "@/lib/dataBridge.server";
 import ProductDetailView from '@/components/ProductDetailView';
 import { normalizeAuditResult } from "@/lib/auditNormalizer";
 import { Product } from "@/types";
@@ -59,8 +59,11 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         }
         const product = asset as Product;
 
-        // Fetch audit using product.id, not slug
-        const auditShadow = await getAudit(product.id);
+        // Fetch audit and same-category peer links in parallel
+        const [auditShadow, relatedPeers] = await Promise.all([
+            getAudit(product.id),
+            getRelatedPeerProducts(product, 4),
+        ]);
         const rawAudit = auditShadow ? mapShadowToResult(auditShadow) : null;
         const initialAudit = normalizeAuditResult(rawAudit, product);
 
@@ -186,6 +189,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                     initialAsset={uiAsset as any} // Cast to any or strict Asset if type aligns
                     initialAudit={initialAudit}
                     slug={slug}
+                    relatedPeers={relatedPeers}
                 />
             </>
         );
