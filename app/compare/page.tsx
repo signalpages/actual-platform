@@ -51,7 +51,7 @@ const ALL_COMPARISONS: Comparison[] = [
         capacity: '1000-2000',
     },
     {
-        slug: 'bluetti-ac200max-vs-zendure-superbase-v6400-portable-power-station',
+        slug: 'bluetti-ac200max-vs-zendure-superbase-v6400',
         label: 'BLUETTI AC200MAX vs Zendure SuperBase V6400',
         description: 'Expandable vs fixed capacity for serious off-grid setups.',
         badge: '1000–2000Wh Class',
@@ -68,7 +68,7 @@ const ALL_COMPARISONS: Comparison[] = [
         capacity: '2000-plus',
     },
     {
-        slug: 'bluetti-ep500pro-vs-yeti-pro-4000-portable-power-station',
+        slug: 'bluetti-ep500pro-vs-goal-zero-yeti-pro-4000',
         label: 'BLUETTI EP500Pro vs Goal Zero Yeti PRO 4000',
         description: 'High-end home backup giants with different ecosystems.',
         badge: '2000Wh+ Class',

@@ -8,9 +8,9 @@ const CURATED_COMPARISONS = [
     'jackery-explorer-1000-pro-vs-bluetti-eb70s',
     'jackery-explorer-1000-pro-vs-ecoflow-river-2-pro',
     'bluetti-ac200max-vs-ecoflow-delta-2-max',
-    'bluetti-ac200max-vs-zendure-superbase-v6400-portable-power-station',
+    'bluetti-ac200max-vs-zendure-superbase-v6400',
     'bluetti-ep500pro-vs-ecoflow-delta-pro',
-    'bluetti-ep500pro-vs-yeti-pro-4000-portable-power-station',
+    'bluetti-ep500pro-vs-goal-zero-yeti-pro-4000',
     'ecoflow-delta-pro-vs-ecoflow-delta-pro-ultra',
 ];
 
