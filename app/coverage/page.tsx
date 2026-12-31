@@ -1,6 +1,13 @@
+import type { Metadata } from 'next';
 import { getLedgerStats } from '../../lib/dataBridge.server';
 
 export const revalidate = 3600;
+
+export const metadata: Metadata = {
+    title: 'Ledger Coverage & Index Snapshot',
+    description: 'Live snapshot of verified, provisional, and audited hardware in the Actual.fyi forensic ledger.',
+    alternates: { canonical: '/coverage' },
+};
 
 export default async function CoveragePage() {
     const stats = await getLedgerStats();

@@ -1,3 +1,11 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: 'Contact Editorial',
+    description: 'Request product coverage or report a technical correction to the Actual.fyi ledger.',
+    alternates: { canonical: '/contact' },
+};
+
 export default function ContactPage() {
     return (
         <div className="max-w-7xl mx-auto px-6 py-16">

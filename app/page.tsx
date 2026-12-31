@@ -1,6 +1,13 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getCategories } from '@/lib/productCategories';
 import { CATEGORY_LABELS, ProductCategory } from '@/types';
+
+export const metadata: Metadata = {
+    alternates: {
+        canonical: '/',
+    },
+};
 
 export default async function Home() {
     const categories = getCategories();

@@ -17,9 +17,6 @@ export const metadata = {
         default: 'Solar Generator Reviews & Comparisons | Actual',
     },
     description: 'Independent solar generator reviews, real-world performance audits, and side-by-side comparisons for portable power stations and home backup batteries.',
-    alternates: {
-        canonical: '/',
-    },
     icons: {
         icon: [
             { url: '/favicon.png?v=2', type: 'image/png' },

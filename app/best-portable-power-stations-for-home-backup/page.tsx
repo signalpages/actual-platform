@@ -111,8 +111,8 @@ function TierSection({
                     </tbody>
                 </table>
                 <div className="flex justify-end">
-                    <Link href={`/compare?p1=${products[0]?.slug}&p2=${products[1]?.slug}${products[2] ? `&p3=${products[2].slug}` : ''}`} className={`text-[10px] font-black uppercase tracking-[0.2em] text-${tierColor}-600 hover:text-${tierColor}-700 flex items-center gap-2 transition-colors`}>
-                        Compare all Tier {tier} models <span className="text-base">→</span>
+                    <Link href={products.length >= 2 ? `/compare/${products[0].slug}-vs-${products[1].slug}` : '/compare'} className={`text-[10px] font-black uppercase tracking-[0.2em] text-${tierColor}-600 hover:text-${tierColor}-700 flex items-center gap-2 transition-colors`}>
+                        Compare top Tier {tier} models <span className="text-base">→</span>
                     </Link>
                 </div>
             </div>

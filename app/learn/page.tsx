@@ -1,5 +1,12 @@
 import React from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+    title: 'Audit Methodology Overview',
+    description: 'How Actual.fyi extracts claims, cross-checks discharge performance, and calculates Verification Scores.',
+    alternates: { canonical: '/learn' },
+};
 
 export default function LearnLanding() {
     return (

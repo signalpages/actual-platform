@@ -3,8 +3,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-    title: 'Verification Score Methodology | Actual.fyi',
+    title: 'Verification Score Methodology',
     description: 'A structured scoring model measuring the accuracy of product claims against independently validated evidence.',
+    alternates: { canonical: '/truth-index-methodology' },
 };
 
 export default function MethodologyPage() {

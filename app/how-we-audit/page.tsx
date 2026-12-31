@@ -3,8 +3,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-    title: 'How We Audit | Actual.fyi',
+    title: 'How We Audit',
     description: 'A four-stage forensic validation process designed to separate marketing claims from technical reality.',
+    alternates: { canonical: '/how-we-audit' },
 };
 
 export default function HowWeAuditPage() {

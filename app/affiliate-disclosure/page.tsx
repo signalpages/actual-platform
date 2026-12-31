@@ -2,8 +2,9 @@ import React from 'react';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Affiliate Disclosure | Actual.fyi',
+    title: 'Affiliate Disclosure',
     description: 'Transparency regarding our integrity model, affiliate links, and sponsored audit policies.',
+    alternates: { canonical: '/affiliate-disclosure' },
 };
 
 export default function AffiliateDisclosurePage() {

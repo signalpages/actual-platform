@@ -2,9 +2,14 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { getProductsByCategoryWithAudits } from '@/lib/dataBridge.server';
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
-    title: 'Portable Power Station Audits & Reviews – Actual.fyi',
+    title: 'Portable Power Station Audits & Reviews',
     description: 'Independent forensic audits of portable power stations. Verified specifications, Verification Scoring, and side-by-side comparisons of top solar generators.',
+    alternates: {
+        canonical: '/portable-power-stations',
+    },
 };
 
 export default async function PortablePowerStationsHub() {
@@ -91,8 +96,8 @@ export default async function PortablePowerStationsHub() {
                                                     {p.key_limitation}
                                                 </td>
                                                 <td className="p-4 text-right">
-                                                    <Link href={`/compare?p1=${p.slug}`} className="text-[10px] font-bold text-blue-600 uppercase tracking-widest hover:text-blue-800 transition-colors">
-                                                        Compare →
+                                                    <Link href={`/specs/${p.slug}`} className="text-[10px] font-bold text-blue-600 uppercase tracking-widest hover:text-blue-800 transition-colors">
+                                                        Full Audit →
                                                     </Link>
                                                 </td>
                                             </tr>
